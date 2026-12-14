@@ -1,0 +1,48 @@
+name: Sample CI/CD
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Build sample artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate repository
+        run: test -f README.md
+
+      - name: Create sample artifact
+        run: |
+          mkdir -p dist
+          printf 'Sample artifact from commit %s\n' "$GITHUB_SHA" > dist/sample.txt
+
+      - name: Upload sample artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-build
+          path: dist/sample.txt
+
+  cd:
+    name: Sample deployment (placeholder)
+    needs: ci
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download sample artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sample-build
+          path: dist
+
+      - name: Show deployment placeholder
+        run: |
+          echo "This is where a real deployment step would go."
+          cat dist/sample.txt
